@@ -58,12 +58,11 @@ class DesktopApi:
         if not result:
             return {"opened": False, "cancelled": True}
         path = Path(result[0] if isinstance(result, (list, tuple)) else result)
-        b64 = base64.b64encode(path.read_bytes()).decode("ascii")
         return {
             "opened": True,
+            "path": str(path),
             "name": path.name,
             "size": path.stat().st_size,
-            "b64": b64,
         }
 
     def save_file(self, filename: str, b64_data: str) -> dict[str, object]:

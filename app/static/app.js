@@ -22,6 +22,8 @@
   let formatRegistry = { categories: {}, extension_to_category: {} };
   let activeCat = 'auto';
   let currentFile = null;
+  let currentLocalPath = null;
+  let currentFileName = '';
   let currentSrcExt = '';
   let availableFormats = ['jpg', 'webp', 'gif', 'png', 'pdf', 'docx', 'mp3', 'mp4', 'zip', '7z', 'json', 'xml'];
   let selectedIndex = 1; // default .webp
@@ -113,13 +115,12 @@
     renderDial();
   }
 
-  function loadFile(file) {
-    if (!file) return;
-    currentFile = file;
-    currentSrcExt = getExt(file.name);
+  function _applyLoadedMeta(name, size) {
+    currentFileName = name;
+    currentSrcExt = getExt(name);
     dropzone.classList.add('has-file');
-    coreTitle.textContent = file.name;
-    coreSub.textContent = `${(currentSrcExt || 'BIN').toUpperCase()} • ${formatBytes(file.size)}`;
+    coreTitle.textContent = name;
+    coreSub.textContent = `${(currentSrcExt || 'BIN').toUpperCase()} • ${formatBytes(size)}`;
     srcExtLabel.textContent = `.${(currentSrcExt || 'BIN').toUpperCase()}`;
     convertBtn.disabled = false;
     saveBtn.classList.add('hidden');
@@ -134,11 +135,24 @@
       p.classList.toggle('active', p.dataset.cat === 'auto');
     });
     computeFormats();
-    setLog(`[LOADED] ${file.name} — slide dial & hit TRANSMUTE`);
+    setLog(`[LOADED] ${name} — slide dial & hit TRANSMUTE`);
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    currentFile = file;
+    currentLocalPath = null;
+    _applyLoadedMeta(file.name, file.size);
+  }
+
+  function loadLocalPath(path, name, size) {
+    currentFile = null;
+    currentLocalPath = path;
+    _applyLoadedMeta(name, size);
   }
 
   async function convertNow() {
-    if (!currentFile || !availableFormats.length) return;
+    if ((!currentFile && !currentLocalPath) || !availableFormats.length) return;
     const targetFmt = availableFormats[selectedIndex];
     convertBtn.disabled = true;
     convertBtn.textContent = 'WORKING...';
@@ -146,11 +160,17 @@
     setLog(`[TRANSMUTING] -> .${targetFmt.toUpperCase()}...`, 'work');
 
     const form = new FormData();
-    form.append('file', currentFile);
+    let endpoint = '/api/convert';
+    if (currentLocalPath) {
+      endpoint = '/api/convert-local';
+      form.append('file_path', currentLocalPath);
+    } else {
+      form.append('file', currentFile);
+    }
     form.append('target_format', targetFmt);
 
     try {
-      const res = await fetch('/api/convert', { method: 'POST', body: form });
+      const res = await fetch(endpoint, { method: 'POST', body: form });
       if (!res.ok) {
         let msg = `HTTP ${res.status}`;
         try {
@@ -162,7 +182,7 @@
       const blob = await res.blob();
       const timeMs = res.headers.get('X-Conversion-Time-Ms') || '?';
       const outSize = Number(res.headers.get('X-Output-Size') || blob.size);
-      const stem = currentFile.name.replace(/\.[^/.]+$/, '') || 'converted';
+      const stem = currentFileName.replace(/\.[^/.]+$/, '') || 'converted';
       const outName = `${stem}.${targetFmt}`;
 
       if (resultUrl) URL.revokeObjectURL(resultUrl);
@@ -182,16 +202,22 @@
   }
 
   // Events
+  // Prevent WebView2 / browser from ever navigating away on accidental file drop anywhere in window
+  window.addEventListener('dragover', (e) => {
+    e.preventDefault();
+  });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-over');
+    if (e.dataTransfer?.files?.[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
   dropzone.addEventListener('click', async () => {
     if (window.pywebview?.api?.open_file) {
       try {
         const res = await window.pywebview.api.open_file();
-        if (res?.opened && res.b64) {
-          const bin = atob(res.b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const f = new File([bytes], res.name);
-          loadFile(f);
+        if (res?.opened && res.path) {
+          loadLocalPath(res.path, res.name, res.size);
         }
       } catch (err) {
         setLog(`[ERR] ${err.message}`, 'err');

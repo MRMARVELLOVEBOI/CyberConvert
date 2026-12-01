@@ -66,6 +66,50 @@ async def list_targets(ext: str = Query(..., min_length=1)) -> dict[str, object]
     }
 
 
+@app.post("/api/convert-local")
+async def convert_local_endpoint(
+    file_path: str = Form(...),
+    target_format: str = Form(...),
+) -> FileResponse:
+    src_path = Path(file_path)
+    if not src_path.is_file():
+        raise HTTPException(status_code=404, detail="Local source file not found.")
+
+    dst_ext = normalize_ext(target_format)
+    if not dst_ext or not dst_ext.isalnum():
+        raise HTTPException(status_code=400, detail="Invalid target format.")
+
+    stem = src_path.stem or "converted"
+    tmpdir = Path(tempfile.mkdtemp(prefix="cyberconvert_"))
+    out_filename = f"{stem}.{dst_ext}"
+    dst_path = tmpdir / out_filename
+
+    start = time.perf_counter()
+    try:
+        convert_file(src_path, dst_path, dst_ext)
+        elapsed_ms = int((time.perf_counter() - start) * 1000)
+        out_size = dst_path.stat().st_size
+        media_type = MIME_TYPES.get(dst_ext, "application/octet-stream")
+
+        return FileResponse(
+            path=str(dst_path),
+            filename=out_filename,
+            media_type=media_type,
+            headers={
+                "X-Conversion-Time-Ms": str(elapsed_ms),
+                "X-Output-Size": str(out_size),
+                "Access-Control-Expose-Headers": "X-Conversion-Time-Ms, X-Output-Size, Content-Disposition",
+            },
+            background=BackgroundTask(shutil.rmtree, tmpdir, True),
+        )
+    except ConversionError as exc:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        raise HTTPException(status_code=500, detail=f"Conversion error: {exc}") from exc
+
+
 @app.post("/api/convert")
 async def convert_endpoint(
     file: UploadFile = File(...),
