@@ -44,26 +44,10 @@ class DesktopApi:
             ).start()
         return self._on_top
 
-    def open_file(self) -> dict[str, object]:
-        if not self._window:
-            return {"opened": False}
-        was_top = self._on_top
-        if was_top:
-            self._window.on_top = False
-        try:
-            result = self._window.create_file_dialog(webview.OPEN_DIALOG)
-        finally:
-            if was_top:
-                self._window.on_top = True
-        if not result:
-            return {"opened": False, "cancelled": True}
-        path = Path(result[0] if isinstance(result, (list, tuple)) else result)
-        return {
-            "opened": True,
-            "path": str(path),
-            "name": path.name,
-            "size": path.stat().st_size,
-        }
+    def open_url(self, url: str) -> None:
+        import webbrowser
+        if url.startswith(("https://", "http://")):
+            threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
 
     def save_file(self, filename: str, b64_data: str) -> dict[str, object]:
         if not self._window:
@@ -112,10 +96,10 @@ def main() -> None:
 
     api = DesktopApi()
     window = webview.create_window(
-        title="CYBERCONVERT // DIAL",
+        title="Cyberconvert By Love Boi",
         url=f"http://127.0.0.1:{port}",
-        width=418,
-        height=600,
+        width=424,
+        height=640,
         resizable=False,
         frameless=True,
         easy_drag=False,

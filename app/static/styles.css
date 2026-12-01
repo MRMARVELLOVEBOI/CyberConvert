@@ -8,6 +8,37 @@
   --red: #ff3355;
   --text: #e2e8f0;
   --dim: #7c8ba1;
+  --font-scale: 1;
+}
+
+body.theme-crimson {
+  --cyan: #ff2a55;
+  --magenta: #fcee0a;
+  --yellow: #00f0ff;
+}
+
+body.theme-matrix {
+  --cyan: #00ff9d;
+  --magenta: #00f0ff;
+  --yellow: #fcee0a;
+}
+
+body.theme-gold {
+  --cyan: #fcee0a;
+  --magenta: #ff007f;
+  --yellow: #00f0ff;
+}
+
+body.size-sm {
+  --font-scale: 0.88;
+}
+
+body.size-md {
+  --font-scale: 1;
+}
+
+body.size-lg {
+  --font-scale: 1.12;
 }
 
 * {
@@ -181,7 +212,7 @@ body {
   border: 1px solid rgba(0, 240, 255, 0.25);
   color: var(--dim);
   font-family: 'Share Tech Mono', monospace;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--font-scale));
   padding: 4px 0;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -306,7 +337,7 @@ body {
 
 .core-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.74rem;
+  font-size: calc(0.74rem * var(--font-scale));
   font-weight: 800;
   color: #fff;
   letter-spacing: 0.8px;
@@ -317,7 +348,7 @@ body {
 }
 
 .core-sub {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--font-scale));
   color: var(--cyan);
   max-width: 108px;
   overflow: hidden;
@@ -428,7 +459,7 @@ body {
 }
 
 .micro-log {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--font-scale));
   color: var(--dim);
   text-align: center;
   white-space: nowrap;
@@ -439,3 +470,91 @@ body {
 .micro-log.ok { color: var(--green); }
 .micro-log.err { color: var(--red); }
 .micro-log.work { color: var(--yellow); }
+
+/* Theme & Text Size Bar */
+.pref-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(5, 8, 18, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.18);
+  font-size: calc(0.68rem * var(--font-scale));
+}
+
+.pref-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pref-label {
+  color: var(--dim);
+}
+
+.theme-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.theme-dot.active {
+  border-color: #fff;
+  transform: scale(1.2);
+  box-shadow: 0 0 8px #fff;
+}
+
+.size-btn {
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  color: var(--dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.size-btn.active,
+.size-btn:hover {
+  background: var(--cyan);
+  color: #05070e;
+  font-weight: 700;
+}
+
+/* Author & Links Footer */
+.author-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(0, 240, 255, 0.2);
+  padding-top: 7px;
+  font-size: calc(0.68rem * var(--font-scale));
+  color: var(--dim);
+}
+
+.author-credit strong {
+  color: var(--yellow);
+}
+
+.author-links {
+  display: flex;
+  gap: 6px;
+}
+
+.ext-link {
+  color: var(--cyan);
+  text-decoration: none;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  padding: 2px 7px;
+  font-size: calc(0.65rem * var(--font-scale));
+  transition: all 0.15s ease;
+}
+
+.ext-link:hover {
+  background: var(--cyan);
+  color: #05070e;
+  font-weight: 700;
+}

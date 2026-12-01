@@ -1,6 +1,9 @@
-# CYBERCONVERT // DIAL
+# Cyberconvert By Love Boi
 
 A compact, native Windows **Cyberpunk Radial Dial** universal file converter powered by Python, FastAPI, Pillow, FFmpeg, and PyWebView.
+
+- **GitHub**: https://github.com/iyppan
+- **Web Page**: https://iyppan.github.io/IYAPPAN/
 
 ## Features
 - **Compact Cyberpunk Popup App**: Circular center drop/upload core with a rotating radial format dial and smooth format slider.

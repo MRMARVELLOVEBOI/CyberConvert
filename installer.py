@@ -12,10 +12,10 @@ import winreg
 import zipfile
 
 
-APP_NAME = "CyberConvert"
+APP_NAME = "Cyberconvert By Love Boi"
 APP_VERSION = "1.0.0"
-PUBLISHER = "CyberConvert Studio"
-DEFAULT_INSTALL_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "Programs" / APP_NAME
+PUBLISHER = "Love Boi"
+DEFAULT_INSTALL_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "Programs" / "CyberConvert"
 
 
 def _resource_path(name: str) -> Path:

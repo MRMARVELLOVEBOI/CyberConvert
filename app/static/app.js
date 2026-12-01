@@ -212,18 +212,7 @@
     if (e.dataTransfer?.files?.[0]) loadFile(e.dataTransfer.files[0]);
   });
 
-  dropzone.addEventListener('click', async () => {
-    if (window.pywebview?.api?.open_file) {
-      try {
-        const res = await window.pywebview.api.open_file();
-        if (res?.opened && res.path) {
-          loadLocalPath(res.path, res.name, res.size);
-        }
-      } catch (err) {
-        setLog(`[ERR] ${err.message}`, 'err');
-      }
-      return;
-    }
+  dropzone.addEventListener('click', () => {
     fileInput.click();
   });
   dropzone.addEventListener('keydown', (e) => {
@@ -261,20 +250,45 @@
   formatSlider.addEventListener('input', (e) => selectIndex(Number(e.target.value)));
   convertBtn.addEventListener('click', convertNow);
 
-  saveBtn.addEventListener('click', async (e) => {
-    if (window.pywebview?.api?.save_file && lastBlob) {
-      e.preventDefault();
-      const b64 = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(String(reader.result).split(',')[1] || '');
-        reader.readAsDataURL(lastBlob);
-      });
-      const res = await window.pywebview.api.save_file(lastOutName, b64);
-      if (res?.saved) {
-        setLog(`[SAVED] ${res.path}`, 'ok');
-      }
-    }
+  // Theme & Text Size Preferences + External Links
+  function applyTheme(theme) {
+    document.body.classList.remove('theme-cyan', 'theme-crimson', 'theme-matrix', 'theme-gold');
+    if (theme && theme !== 'cyan') document.body.classList.add(`theme-${theme}`);
+    document.querySelectorAll('.theme-dot').forEach((d) => {
+      d.classList.toggle('active', d.dataset.theme === theme);
+    });
+    localStorage.setItem('cc_theme', theme);
+  }
+
+  function applyTextSize(size) {
+    document.body.classList.remove('size-sm', 'size-md', 'size-lg');
+    document.body.classList.add(`size-${size}`);
+    document.querySelectorAll('.size-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.size === size);
+    });
+    localStorage.setItem('cc_size', size);
+  }
+
+  document.querySelectorAll('.theme-dot').forEach((dot) => {
+    dot.addEventListener('click', () => applyTheme(dot.dataset.theme || 'cyan'));
   });
+
+  document.querySelectorAll('.size-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyTextSize(btn.dataset.size || 'md'));
+  });
+
+  document.querySelectorAll('.ext-link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const url = link.dataset.url || link.href;
+      if (window.pywebview?.api?.open_url) {
+        e.preventDefault();
+        window.pywebview.api.open_url(url);
+      }
+    });
+  });
+
+  applyTheme(localStorage.getItem('cc_theme') || 'cyan');
+  applyTextSize(localStorage.getItem('cc_size') || 'md');
 
   pinBtn?.addEventListener('click', async () => {
     if (window.pywebview?.api?.toggle_top) {
