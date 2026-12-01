@@ -98,8 +98,8 @@ def main() -> None:
     window = webview.create_window(
         title="Cyberconvert By Love Boi",
         url=f"http://127.0.0.1:{port}",
-        width=424,
-        height=640,
+        width=426,
+        height=680,
         resizable=False,
         frameless=True,
         easy_drag=False,
