@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBERCONVERT // DIAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="cyber-bg" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <main class="popup-widget" id="popupWidget">
+    <!-- Compact Top Bar (Only brand-row is draggable so buttons never capture drag) -->
+    <header class="popup-header">
+      <div class="brand-row pywebview-drag-region" title="Drag window">
+        <span class="badge">2077</span>
+        <span class="title">CYBERCONVERT</span>
+      </div>
+      <div class="header-right">
+        <div class="status-pill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">ONLINE</span>
+        </div>
+        <div class="win-controls" id="winControls">
+          <button class="win-btn" id="pinBtn" title="Always on top">📌</button>
+          <button class="win-btn" id="minBtn" title="Minimize">─</button>
+          <button class="win-btn win-close" id="closeBtn" title="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Filter Strip (compact slide) -->
+    <div class="cat-strip" id="catStrip" title="Slide or click category">
+      <button class="cat-pill active" data-cat="auto">AUTO</button>
+      <button class="cat-pill" data-cat="image">IMG</button>
+      <button class="cat-pill" data-cat="document">DOC</button>
+      <button class="cat-pill" data-cat="video">VID</button>
+      <button class="cat-pill" data-cat="audio">AUD</button>
+      <button class="cat-pill" data-cat="archive">ARC</button>
+      <button class="cat-pill" data-cat="data">DATA</button>
+    </div>
+
+    <!-- CENTER ROUND DIAL + CENTER UPLOAD CORE -->
+    <section class="dial-stage" id="dialStage">
+      <!-- Top Pointer -->
+      <div class="dial-pointer" aria-hidden="true">▼</div>
+
+      <!-- Rotating Neon Outer Ring -->
+      <div class="dial-outer-ring" id="dialRing">
+        <!-- Format nodes injected by JS around the circle -->
+      </div>
+
+      <!-- Center Upload / Drop Core -->
+      <div class="dial-core" id="dropzone" tabindex="0" role="button" aria-label="Upload or drop file">
+        <input type="file" id="fileInput" hidden />
+        <div class="core-ring-glow"></div>
+        <div class="core-content" id="coreContent">
+          <svg class="upload-svg" viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M24 33V13M15 21l9-9 9 9" stroke="#00f0ff" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 35h28" stroke="#ff007f" stroke-linecap="round" />
+          </svg>
+          <div class="core-title" id="coreTitle">DROP FILE</div>
+          <div class="core-sub" id="coreSub">CLICK OR DRAG</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE FORMAT CONTROLS -->
+    <section class="slider-bar">
+      <button class="slide-arrow" id="prevFmtBtn" title="Previous format">◀</button>
+      <div class="format-readout">
+        <span class="src-ext" id="srcExtLabel">ANY</span>
+        <span class="arrow-fx">➜</span>
+        <span class="dst-ext" id="dstExtLabel">.WEBP</span>
+      </div>
+      <button class="slide-arrow" id="nextFmtBtn" title="Next format">▶</button>
+    </section>
+
+    <!-- Range Slider for smooth sliding through formats -->
+    <div class="range-wrap">
+      <input type="range" id="formatSlider" class="cyber-range" min="0" max="0" value="0" />
+    </div>
+
+    <!-- Action Footer -->
+    <footer class="popup-footer">
+      <button class="btn-convert" id="convertBtn" disabled>⚡ TRANSMUTE</button>
+      <a class="btn-save hidden" id="saveBtn" download>⬇ SAVE</a>
+    </footer>
+
+    <div class="micro-log" id="microLog">[READY] Drop a file &amp; spin the dial</div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

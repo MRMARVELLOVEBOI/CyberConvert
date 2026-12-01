@@ -1,0 +1,44 @@
+name: Release CyberConvert Windows Setup
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build CyberConvert.exe
+        run: |
+          pyinstaller --noconfirm --clean --onedir --windowed --name CyberConvert --icon "assets\cyberconvert.ico" --add-data "app\static;app\static" --add-data "assets\cyberconvert.ico;assets" --collect-all imageio_ffmpeg --collect-all py7zr --collect-all python_docx --collect-all reportlab desktop_app.py
+
+      - name: Package payload.zip and build CyberConvert_Setup.exe
+        run: |
+          python -c "import zipfile; from pathlib import Path; src = Path('dist/CyberConvert'); out = Path('build/payload.zip'); out.parent.mkdir(parents=True, exist_ok=True); zf = zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6); [zf.write(p, arcname=p.relative_to(src)) for p in src.rglob('*') if p.is_file()]; zf.close()"
+          pyinstaller --noconfirm --clean --onefile --windowed --name CyberConvert_Setup --icon "assets\cyberconvert.ico" --add-data "build\payload.zip;." --add-data "assets\cyberconvert.ico;." installer.py
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/CyberConvert_Setup.exe
+          generate_release_notes: true

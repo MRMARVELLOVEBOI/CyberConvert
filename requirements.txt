@@ -1,0 +1,12 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+pillow>=10.0.0
+imageio-ffmpeg>=0.5.0
+pypdf>=4.0.0
+python-docx>=1.1.0
+reportlab>=4.0.0
+py7zr>=0.21.0
+pefile>=2023.2.7
+striprtf>=0.0.26
+pywebview>=5.0
