@@ -280,10 +280,18 @@ body {
 }
 
 .cat-pill.active,
-.cat-pill:hover {
+.cat-pill:hover:not(:disabled) {
   background: rgba(var(--sec-rgb), 0.22);
   border-color: var(--magenta);
   color: #fff;
+}
+
+.cat-pill:disabled,
+.cat-pill.disabled {
+  opacity: 0.22;
+  filter: grayscale(100%);
+  cursor: not-allowed;
+  border-color: rgba(124, 139, 161, 0.2);
 }
 
 /* Round Dial Stage */

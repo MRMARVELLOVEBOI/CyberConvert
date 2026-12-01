@@ -115,6 +115,32 @@
     renderDial();
   }
 
+  function getAllowedCategories(srcExt) {
+    if (!srcExt) return null; // null = all allowed
+    const primary = formatRegistry.extension_to_category[srcExt];
+    const allowed = new Set(['auto', 'archive']);
+    if (primary) allowed.add(primary);
+    // Cross-compatible categories
+    if (primary === 'video') allowed.add('audio');
+    if (primary === 'document') allowed.add('data');
+    if (primary === 'data') allowed.add('document');
+    if (primary === 'code') {
+      allowed.add('document');
+      allowed.add('data');
+    }
+    return allowed;
+  }
+
+  function updateCategoryStates() {
+    const allowed = getAllowedCategories(currentSrcExt);
+    document.querySelectorAll('.cat-pill').forEach((btn) => {
+      const cat = btn.dataset.cat;
+      const isAllowed = !allowed || allowed.has(cat);
+      btn.disabled = !isAllowed;
+      btn.classList.toggle('disabled', !isAllowed);
+    });
+  }
+
   function _applyLoadedMeta(name, size) {
     currentFileName = name;
     currentSrcExt = getExt(name);
@@ -134,8 +160,9 @@
     document.querySelectorAll('.cat-pill').forEach((p) => {
       p.classList.toggle('active', p.dataset.cat === 'auto');
     });
+    updateCategoryStates();
     computeFormats();
-    setLog(`[LOADED] ${name} — slide dial & hit TRANSMUTE`);
+    setLog(`[LOADED] ${name} — showing supported formats`);
   }
 
   function loadFile(file) {
@@ -307,7 +334,7 @@
 
   catStrip.addEventListener('click', (e) => {
     const btn = e.target.closest('.cat-pill');
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     activeCat = btn.dataset.cat || 'auto';
     document.querySelectorAll('.cat-pill').forEach((p) => p.classList.remove('active'));
     btn.classList.add('active');
