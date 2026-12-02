@@ -2,7 +2,7 @@
 
 A compact, native Windows **Cyberpunk Radial Dial** universal file converter powered by Python, FastAPI, Pillow, FFmpeg, and PyWebView.
 
-- **GitHub**: https://github.com/iyppan
+- **GitHub**: https://github.com/MRMARVELLOVEBOI
 - **Web Page**: https://iyppan.github.io/IYAPPAN/
 
 ## Features
