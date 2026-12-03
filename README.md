@@ -18,6 +18,18 @@ A compact, native Windows **Cyberpunk Radial Dial** universal file converter pow
 2. Run `CyberConvert_Setup.exe` and click **INSTALL CYBERCONVERT**.
 3. Launch **CyberConvert** from your **Desktop** or **Windows Start Menu**.
 
+
+### ⚠️ Windows SmartScreen Notice
+
+Because **CyberConvert** is a free, open-source tool distributed without a paid commercial code-signing certificate, Windows Defender SmartScreen may display an **"Unknown Publisher"** or **"Windows protected your PC"** warning when you first run the installer.
+
+To install safely:
+1. Click **More info** on the SmartScreen popup.
+2. Click **Run anyway** at the bottom to launch the setup.
+
+*(Optional)* You can also right-click the downloaded `.exe` file, open **Properties**, check **Unblock** at the bottom of the General tab, and click **Apply** before running it.
+
+
 ## Run from Source
 ```powershell
 python -m venv .venv
